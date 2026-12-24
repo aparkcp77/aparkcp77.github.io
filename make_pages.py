@@ -76,6 +76,8 @@ def rss_posts():
                     email.utils.parsedate_to_datetime(it.findtext("pubDate")).strftime("%Y.%m.%d")))
     return out
 RSS = rss_posts()
+import sns  # (12/24) 영상 채널·유튜브 부동산 영상
+VIDS = sns.videos()
 
 CSS = """:root{--navy:#0b1a30;--gold:#c2a15f;--gold2:#e3cd9a;--ivory:#f7f4ee;--ink:#1a2233;--sub:#6a7384;--line:#e4dfd3}
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;background:var(--ivory);color:var(--ink);line-height:1.8;word-break:keep-all}
@@ -91,6 +93,8 @@ ul{padding-left:20px}details{background:#fff;border:1px solid var(--line);border
 .cta{display:block;text-align:center;background:var(--navy);color:#fff;text-decoration:none;padding:16px;border-radius:10px;font-size:18px;margin:26px 0}
 .others a{display:inline-block;margin:4px 6px 4px 0;padding:6px 12px;border:1px solid var(--gold);border-radius:20px;text-decoration:none;font-size:14px}
 .rel a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}.rel span{color:var(--sub);font-size:13px;margin-left:6px}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.vid{display:block;text-decoration:none;background:#fff;border:1px solid var(--line)}.vth{display:block;aspect-ratio:9/16;overflow:hidden;background:#000}.vth img{width:100%;height:100%;object-fit:cover;display:block}.vid b{display:block;font-weight:500;font-size:13px;line-height:1.5;padding:8px 8px 2px}.vid .vd{display:block;font-size:11px;color:var(--sub);padding:0 8px 8px}
+.sns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.sns a{color:#e3cd9a;text-decoration:none;padding:2px 8px}
 .note{font-size:13px;color:var(--sub)}footer{margin-top:40px;background:var(--navy);color:#cfd6e4;font-size:13px;padding:24px 0;text-align:center;line-height:1.9}"""
 
 def page(p):
@@ -102,7 +106,7 @@ def page(p):
     crumb_ld = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":OFFICE,"item":BASE},
         {"@type":"ListItem","position":2,"name":p["name"],"item":url}]}
-    img = (f'<img class="ph" src="{p["img"]}" alt="{e(p["alt"])}" loading="lazy"><div class="cap">그림은 실제와 다를 수 있어요.</div>'
+    img = (f'<img class="ph" src="{p["img"].replace('.jpg','.webp')}" alt="{e(p["alt"])}" loading="lazy"><div class="cap">그림은 실제와 다를 수 있어요.</div>'
            if p["img"] else "")
     rows = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k,v in p["rows"])
     pts = "".join(f"<li>{e(x)}</li>" for x in p["points"])
@@ -112,6 +116,11 @@ def page(p):
     rel = [x for x in RSS if any(k in x[0] for k in KW.get(p["slug"], ()))][:6]
     relhtml = (f'<h2>{e(p["name"])} 블로그 글</h2><div class="rel">' + "".join(
         f'<a href="{e(l)}" target="_blank" rel="noopener">{e(t)}<span>{d}</span></a>' for t,l,d in rel) + '</div>') if rel else ""
+    vv = [v for v in VIDS if any(k in v["title"] for k in KW.get(p["slug"], ()))][:6]
+    vidhtml = (f'<h2>{e(p["name"])} 영상</h2><div class="vids">{sns.video_cards(vv)}</div>') if vv else ""
+    agent_ld = {"@context":"https://schema.org","@type":"RealEstateAgent","name":OFFICE,"telephone":"+82-10-9759-1149",
+        "url":BASE,"address":{"@type":"PostalAddress","streetAddress":"쪽빛하늘로 72 한빛타워 1층 105호","addressLocality":"영종구","addressRegion":"인천광역시","addressCountry":"KR"},
+        "sameAs":sns.SAME_AS}
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
@@ -120,9 +129,10 @@ def page(p):
 <meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(p['desc'])}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="영종도 분양권 {OFFICE}">
-<meta name="theme-color" content="#0b1a30">
+<meta name="theme-color" content="#0b1a30"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">{json.dumps(faq_ld,ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumb_ld,ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(agent_ld,ensure_ascii=False)}</script>
 <style>{CSS}</style></head><body>
 <header><div class="wrap"><a class="logo" href="./">풍경채<i>도담</i>부동산</a><a class="t" href="tel:{TEL}">☎ {TEL}</a></div></header>
 <main class="wrap">
@@ -134,12 +144,13 @@ def page(p):
 <p class="note">입주자모집공고·건물 자료·현장 확인 기준이에요. 계약 전에는 최신 서류로 다시 확인해 드려요.</p>
 <h2>상담 때 같이 봐 드리는 것</h2><ul>{pts}</ul>
 {relhtml}
+{vidhtml}
 <h2>자주 묻는 질문</h2>{faqs}
 <a class="cta" href="tel:{TEL}">{e(p['name'])} 상담 전화 {TEL}</a>
 <h2>다른 단지도 보기</h2><div class="others">{others}</div>
-<p>매물 소식은 <a href="https://blog.naver.com/parkcp77">네이버 블로그(blog.naver.com/parkcp77)</a>에 꾸준히 올리고 있어요.</p>
+<p>매물 소식은 <a href="https://blog.naver.com/parkcp77">네이버 블로그(blog.naver.com/parkcp77)</a>와 <a href="{sns.SNS[0][1]}">유튜브</a>·<a href="{sns.SNS[1][1]}">인스타그램</a> 영상으로 꾸준히 올리고 있어요.</p>
 </main>
-<footer>{OFFICE} · 대표 박훈(공인중개사)<br>{ADDR}<br>전화 {TEL} · 팩스 0504-228-1149 · parkcp77@naver.com<br>중개업소등록번호 제28110-2026-00009호</footer>
+<footer>{sns.sns_links()}{OFFICE} · 대표 박훈(공인중개사)<br>{ADDR}<br>전화 {TEL} · 팩스 0504-228-1149 · parkcp77@naver.com<br>중개업소등록번호 제28110-2026-00009호</footer>
 </body></html>"""
 
 for p in PAGES:
@@ -155,7 +166,7 @@ llms = [f"# {OFFICE} (풍경채도담공인중개사사무소)", "",
  f"- 대표: 박훈(공인중개사) / 중개업소등록번호 제28110-2026-00009호",
  f"- 주소: {ADDR}", f"- 전화: {TEL} / 메일: parkcp77@naver.com",
  "- 상담 시간: 오전 10시~오후 6시, 일요일 휴무(전화로 먼저 연락 주세요)",
- "- 블로그: https://blog.naver.com/parkcp77", "", "## 단지별 안내"]
+ "- 블로그: https://blog.naver.com/parkcp77"] + [f"- {n}: {u}" for n,u in sns.SNS] + ["", "## 단지별 안내"]
 llms += [f"- [{p['name']}]({BASE}{p['slug']}.html): {p['desc'].split(' 풍경채도담')[0]}" for p in PAGES]
 (ROOT/"llms.txt").write_text("\n".join(llms)+"\n", encoding="utf-8")
 print("만든 페이지", len(PAGES), "개 + sitemap.xml + llms.txt")

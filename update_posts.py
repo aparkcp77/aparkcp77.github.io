@@ -21,3 +21,14 @@ if a:
     open(p,"w",encoding="utf-8",newline="\n").write(s)
     m=os.path.join(d,"sitemap.xml"); t=open(m,encoding="utf-8").read()
     open(m,"w",encoding="utf-8",newline="\n").write(re.sub(r"<lastmod>.*?</lastmod>","<lastmod>%s</lastmod>"%datetime.date.today().isoformat(),t))
+
+# (12/24) 유튜브 부동산 영상 + 영상 채널 6곳 링크 + sameAs(구글이 같은 사무소로 묶어 봄)
+import sns
+vs = sns.videos()
+s = open(p, encoding="utf-8").read()
+if vs: s = re.sub(r'<div class="vids" id="vids">.*?</div>(?=\s*<div class="sns")', lambda m: '<div class="vids" id="vids">'+sns.video_cards(vs[:8])+'</div>', s, count=1, flags=re.S)
+s = re.sub(r'<div class="sns" id="sns">.*?</div>', lambda m: sns.sns_links().replace('class="sns"', 'class="sns" id="sns"', 1), s, count=1, flags=re.S)
+s = re.sub(r'<div class="sns" id="fsns">.*?</div>', lambda m: sns.sns_links().replace('class="sns"', 'class="sns" id="fsns"', 1), s, count=1, flags=re.S)
+s = re.sub(r'"sameAs": \[[^\]]*\]', lambda m: '"sameAs": ' + json.dumps(sns.SAME_AS, ensure_ascii=False), s, count=1)
+open(p, "w", encoding="utf-8", newline="\n").write(s)
+print("영상", len(vs[:8]), "개 · 채널", len(sns.SNS), "곳")
