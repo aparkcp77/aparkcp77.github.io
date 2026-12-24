@@ -65,6 +65,18 @@ PAGES = [
        ("디에트르 라메르는 실거주 의무가 있나요?","입주자모집공고에 거주의무는 적용하지 않는다고 나와 있어요. 전매제한은 3년이에요.")]),
 ]
 
+KW = {"jinarehi":("진아레히",),"daerasu":("대라수",),"moaelga":("모아엘가",),"hanbit":("한빛타워",),"detre":("디에트르",)}
+def rss_posts():
+    import urllib.request, xml.etree.ElementTree as ET, email.utils
+    try: raw = urllib.request.urlopen("https://rss.blog.naver.com/parkcp77.xml", timeout=20).read()
+    except Exception as ex: print("RSS 못 읽음:", ex); return []
+    out = []
+    for it in ET.fromstring(raw).iter("item"):
+        out.append((it.findtext("title").strip(), it.findtext("link").split("?")[0],
+                    email.utils.parsedate_to_datetime(it.findtext("pubDate")).strftime("%Y.%m.%d")))
+    return out
+RSS = rss_posts()
+
 CSS = """:root{--navy:#0b1a30;--gold:#c2a15f;--gold2:#e3cd9a;--ivory:#f7f4ee;--ink:#1a2233;--sub:#6a7384;--line:#e4dfd3}
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;background:var(--ivory);color:var(--ink);line-height:1.8;word-break:keep-all}
 a{color:inherit}.wrap{max-width:860px;margin:0 auto;padding:0 22px}
@@ -78,6 +90,7 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid
 ul{padding-left:20px}details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}summary{font-weight:700;cursor:pointer}
 .cta{display:block;text-align:center;background:var(--navy);color:#fff;text-decoration:none;padding:16px;border-radius:10px;font-size:18px;margin:26px 0}
 .others a{display:inline-block;margin:4px 6px 4px 0;padding:6px 12px;border:1px solid var(--gold);border-radius:20px;text-decoration:none;font-size:14px}
+.rel a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}.rel span{color:var(--sub);font-size:13px;margin-left:6px}
 .note{font-size:13px;color:var(--sub)}footer{margin-top:40px;background:var(--navy);color:#cfd6e4;font-size:13px;padding:24px 0;text-align:center;line-height:1.9}"""
 
 def page(p):
@@ -96,6 +109,9 @@ def page(p):
     faqs = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q,a in p["faq"])
     others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES if o is not p)
     og = BASE + (p["img"] or "img/og.jpg")
+    rel = [x for x in RSS if any(k in x[0] for k in KW.get(p["slug"], ()))][:6]
+    relhtml = (f'<h2>{e(p["name"])} 블로그 글</h2><div class="rel">' + "".join(
+        f'<a href="{e(l)}" target="_blank" rel="noopener">{e(t)}<span>{d}</span></a>' for t,l,d in rel) + '</div>') if rel else ""
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
@@ -117,6 +133,7 @@ def page(p):
 <h2>{e(p['name'])} 기본 정보</h2><table>{rows}</table>
 <p class="note">입주자모집공고·건물 자료·현장 확인 기준이에요. 계약 전에는 최신 서류로 다시 확인해 드려요.</p>
 <h2>상담 때 같이 봐 드리는 것</h2><ul>{pts}</ul>
+{relhtml}
 <h2>자주 묻는 질문</h2>{faqs}
 <a class="cta" href="tel:{TEL}">{e(p['name'])} 상담 전화 {TEL}</a>
 <h2>다른 단지도 보기</h2><div class="others">{others}</div>
