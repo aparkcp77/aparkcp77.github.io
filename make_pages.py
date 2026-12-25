@@ -190,7 +190,7 @@ if LIST:
     # 첫 화면 '단지별 자세히 보기' 아래 한 줄(숫자는 여기서 자동으로 바뀜)
     import re
     T = LIST["total"]; ix = ROOT / "index.html"; h = ix.read_text(encoding="utf-8")
-    line = (f'<p id="liststat" style="margin-top:10px;text-align:center;font-size:15px"><a href="listings.html">영종도 아파트 매물 숫자 표</a> '
+    line = (f'<p id="liststat" style="margin-top:10px;padding:0 22px;text-align:center;font-size:15px"><a href="listings.html">영종도 아파트 매물 숫자 표</a> '
             f'({LIST["date"].replace("-", ".")} 기준 매매 {T["매매"]:,}집 · 전세 {T["전세"]:,}집 · 월세 {T["월세"]:,}집)</p>')
     h, n = re.subn(r'<p id="liststat".*?</p>', lambda m: line, h, count=1, flags=re.S)
     if not n: h, n = re.subn(r'(단지별 자세히 보기:.*?</p>)', lambda m: m[1] + "\n" + line, h, count=1, flags=re.S)
