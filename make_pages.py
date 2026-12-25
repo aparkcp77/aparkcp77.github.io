@@ -10,12 +10,12 @@ ADDR = "인천광역시 영종구 쪽빛하늘로 72 한빛타워 1층 105호"
 PAGES = [
  dict(slug="jinarehi", name="영종 진아레히", kind="신축 아파트(2027년 5월 입주 예정) · 분양권", img="img/p-jinarehi.jpg",
   alt="영종 진아레히 단지 조감도",
-  desc="영종 진아레히(영종하늘도시 A23BL) 547세대 분양권·매매 상담. 전용 84㎡ 3타입, 2027년 5월 입주 예정. 풍경채도담부동산 010-9759-1149",
+  desc="영종 진아레히(영종하늘도시 A23BL) 547세대 분양권·매매 상담. 층별 분양가, 84A·84B·84C 타입, 동별 층수, 주차, 학교, 2027년 5월 입주 예정. 풍경채도담부동산 010-9759-1149",
   intro="영종하늘도시 운남동에 짓는 7개 동 547세대 아파트예요. 전부 전용 84㎡라 타입별 구조 차이와 동·호수를 중심으로 안내해 드려요.",
   rows=[("위치","인천 영종구 운남동 1654-1(영종하늘도시 A23BL)"),("규모","7개 동 547세대 · 지하 1층~지상 최고 24층"),
         ("타입","전용 84A(280세대) · 84B(139세대) · 84C(128세대)"),("입주","2027년 5월 예정"),
-        ("전매·거주","전매제한 3년 · 거주의무 없음(입주자모집공고 기준)"),("건설","진아건설")],
-  points=["전 세대 전용 84㎡ 3가지 타입","동별 최고층 14~24층으로 구성","분양권 명의변경 절차까지 함께 안내"],
+        ("전매·거주","당첨자 발표일(2024년 4월 30일)부터 전매제한 3년 · 거주의무 없음(입주자모집공고 기준). 전매 가능한 시기는 집마다 확인해 드려요."),("건설","진아건설")],
+  points=["전 세대 전용 84㎡ 3가지 타입","동별 최고층 14~24층으로 구성","분양권을 사고팔 수 있는 시기(전매제한)는 집마다 먼저 확인","분양권 명의변경 절차까지 함께 안내"],
   faq=[("영종 진아레히는 몇 세대인가요?","7개 동 547세대예요(입주자모집공고 기준)."),
        ("영종 진아레히 입주는 언제인가요?","2027년 5월 입주 예정이에요."),
        ("영종 진아레히 타입은 어떻게 되나요?","전부 전용 84㎡이고 84A·84B·84C 세 가지예요.")]),
@@ -97,12 +97,19 @@ ul{padding-left:20px}details{background:#fff;border:1px solid var(--line);border
 .rel a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}.rel span{color:var(--sub);font-size:13px;margin-left:6px}
 .vids{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.vid{display:block;text-decoration:none;background:#fff;border:1px solid var(--line)}.vth{display:block;aspect-ratio:9/16;overflow:hidden;background:#000}.vth img{width:100%;height:100%;object-fit:cover;display:block}.vid b{display:block;font-weight:500;font-size:13px;line-height:1.5;padding:8px 8px 2px}.vid .vd{display:block;font-size:11px;color:var(--sub);padding:0 8px 8px}
 .sns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.sns a{color:#e3cd9a;text-decoration:none;padding:2px 8px}
-.note{font-size:13px;color:var(--sub)}footer{margin-top:40px;background:var(--navy);color:#cfd6e4;font-size:13px;padding:24px 0;text-align:center;line-height:1.9}
+.note{font-size:13px;color:var(--sub)}footer{margin-top:40px;background:var(--navy);color:#cfd6e4;font-size:13px;padding:24px 14px;text-align:center;line-height:1.9}
+.mhbox{display:block;background:#fff;border:1px solid var(--gold);border-radius:10px;overflow:hidden;text-decoration:none;padding-bottom:14px}.mhbox img{width:100%;height:auto;display:block}.mhbox b,.mhbox span{display:block;padding:10px 16px 0}.mhbox b{font-size:18px}.mhbox span{padding-top:2px;font-size:14px;color:var(--sub)}
 """ + listings.CSS
+
+import jinarehi_info  # (12/26) 진아레히 분양가·납부·동별·시설·학교 내용
+CSS += jinarehi_info.CSS
+PAGES[0]["faq"] += jinarehi_info.FAQ
+import modelhouse  # (12/26) 진아레히 사이버 모델하우스(jinarehi-modelhouse.html)
 
 import blogs  # (12/26) 블로그 글 모음(posts.html)
 BLOGS = blogs.load(RSS)
-LISTNAV = ('<a href="listings.html">영종도 아파트 매물 숫자 표</a>' if LIST else "") + '<a href="posts.html">블로그 글 모음</a>'
+MHNAV = f'<a href="{modelhouse.SLUG}.html">진아레히 사이버 모델하우스</a>'
+LISTNAV = MHNAV + ('<a href="listings.html">영종도 아파트 매물 숫자 표</a>' if LIST else "") + '<a href="posts.html">블로그 글 모음</a>'
 
 def page(p):
     e = html.escape
@@ -147,9 +154,10 @@ def page(p):
 <div class="kind">{e(p['kind'])}</div>
 <h1>{e(p['name'])}</h1>
 <p class="intro">{e(p['intro'])}</p>{img}
+{modelhouse.link_box() if p["slug"] == "jinarehi" else ""}
 <h2>{e(p['name'])} 기본 정보</h2><table>{rows}</table>
 <p class="note">입주자모집공고·건물 자료·현장 확인 기준이에요. 계약 전에는 최신 서류로 다시 확인해 드려요.</p>
-<h2>상담 때 같이 봐 드리는 것</h2><ul>{pts}</ul>
+{jinarehi_info.body() if p["slug"] == "jinarehi" else ""}<h2>상담 때 같이 봐 드리는 것</h2><ul>{pts}</ul>
 {listings.box(LIST, p["slug"])}
 {relhtml}
 {vidhtml}
@@ -205,6 +213,31 @@ def posts_page():   # 블로그 글 모음 쪽: 단지 쪽의 머리·꼬리를 
                      (r'<main class="wrap">.*?</main>', f'<main class="wrap">\n{b}\n<h2>단지 안내 보기</h2><div class="others">{others}</div>\n</main>')]:
         t, k = re.subn(pat, lambda m: new, t, count=1, flags=re.S); assert k == 1, pat
     return t
+
+def mh_page():   # 사이버 모델하우스 쪽: 단지 쪽의 머리·꼬리를 그대로 씀
+    import re
+    e = html.escape; M = modelhouse; url = f"{BASE}{M.SLUG}.html"
+    title = f"{M.NAME}: 84A·84B·84C 입체로 보기 | {OFFICE}"
+    desc = f"영종 진아레히 84A·84B·84C를 입체로 돌려 보고 방 안을 걸어 보세요. 타입 차이와 동·호수별 타입 표, 공식 VR 연결. {OFFICE} {TEL}"
+    head = f"""<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}img/mh-og.jpg">"""
+    lds = [{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in M.FAQ]},
+           {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+            {"@type":"ListItem","position":1,"name":OFFICE,"item":BASE},{"@type":"ListItem","position":2,"name":"영종 진아레히","item":BASE+"jinarehi.html"},
+            {"@type":"ListItem","position":3,"name":"사이버 모델하우스","item":url}]}]
+    others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES) + LISTNAV.replace(MHNAV, "")
+    t = page(PAGES[0])
+    for pat, new in [(r'<title>.*?<meta property="og:image" content="[^"]*">', head),
+                     (r'<script type="application/ld\+json">.*?</script>\n<script type="application/ld\+json">.*?</script>', "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)),
+                     (r'</style>', M.CSS + "</style>" + M.HEAD),
+                     (r'<main class="wrap">.*?</main>', f'<main class="wrap">\n{M.body(TEL)}\n<h2>단지 안내 보기</h2><div class="others">{others}</div>\n</main>')]:
+        t, k = re.subn(pat, lambda m: new, t, count=1, flags=re.S); assert k == 1, pat
+    return t
+(ROOT / f"{modelhouse.SLUG}.html").write_text(mh_page(), encoding="utf-8")
 for p in PAGES:
     (ROOT / f"{p['slug']}.html").write_text(page(p), encoding="utf-8")
 if BLOGS:
@@ -221,7 +254,7 @@ if LIST:
     assert n == 1, "첫 화면에 넣을 자리를 못 찾음"
     with open(ix, "w", encoding="utf-8", newline="\n") as fo: fo.write(h)
 
-urls = [("", "1.0")] + [(f"{p['slug']}.html", "0.9" if p["slug"] in ("jinarehi","daerasu") else "0.7") for p in PAGES] + ([("listings.html", "0.8")] if LIST else []) + ([("posts.html", "0.8")] if BLOGS else [])
+urls = [("", "1.0")] + [(f"{p['slug']}.html", "0.9" if p["slug"] in ("jinarehi","daerasu") else "0.7") for p in PAGES] + [(f"{modelhouse.SLUG}.html", "0.9")] + ([("listings.html", "0.8")] if LIST else []) + ([("posts.html", "0.8")] if BLOGS else [])
 (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>" for u,pr in urls)
     + "</urlset>\n", encoding="utf-8")
@@ -233,6 +266,7 @@ llms = [f"# {OFFICE} (풍경채도담공인중개사사무소)", "",
  "- 상담 시간: 오전 10시~오후 6시, 일요일 휴무(전화로 먼저 연락 주세요)",
  "- 블로그: https://blog.naver.com/parkcp77"] + [f"- {n}: {u}" for n,u in sns.SNS] + ["", "## 단지별 안내"]
 llms += [f"- [{p['name']}]({BASE}{p['slug']}.html): {p['desc'].split(' 풍경채도담')[0]}" for p in PAGES]
+llms += [f"- [{modelhouse.NAME}]({BASE}{modelhouse.SLUG}.html): 84A·84B·84C를 입체로 돌려 보고 방 안을 걸어 보는 쪽(공식 평면도를 보고 직접 만든 이해용 그림). 타입 차이, 동·호수별 타입 표, 공식 VR 연결"]
 if LIST:
     T = LIST["total"]
     llms += ["", "## 매물 숫자", f"- [영종도 아파트 매물 숫자 표]({BASE}listings.html): {listings.kday(LIST)} 기준 매매 {T['매매']:,}집, 전세 {T['전세']:,}집, 월세 {T['월세']:,}집. 단지별 매물 수와 매매 호가(네이버부동산 광고, 같은 집은 하나로 묶음)"]
