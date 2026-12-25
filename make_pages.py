@@ -182,7 +182,7 @@ def list_page(L):   # 매물 숫자 표 쪽: 단지 쪽의 머리·꼬리를 그
         return t
     t = swap(r'<title>.*?<meta property="og:image" content="[^"]*">', head, t)
     t = swap(r'<script type="application/ld\+json">.*?</script>\n<script type="application/ld\+json">.*?</script>', "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds), t)
-    others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES)
+    others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES) + '<a href="posts.html">블로그 글 모음</a>'
     return swap(r'<main class="wrap">.*?</main>', f'<main class="wrap">\n{listings.body(L, TEL)}\n<h2>단지 안내 보기</h2><div class="others">{others}</div>\n</main>', t)
 
 def posts_page():   # 블로그 글 모음 쪽: 단지 쪽의 머리·꼬리를 그대로 씀
