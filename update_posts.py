@@ -32,3 +32,7 @@ s = re.sub(r'<div class="sns" id="fsns">.*?</div>', lambda m: sns.sns_links().re
 s = re.sub(r'"sameAs": \[[^\]]*\]', lambda m: '"sameAs": ' + json.dumps(sns.SAME_AS, ensure_ascii=False), s, count=1)
 open(p, "w", encoding="utf-8", newline="\n").write(s)
 print("영상", len(vs[:8]), "개 · 채널", len(sns.SNS), "곳")
+
+# (12/24) 와이프 홈페이지(byunjiyoung.github.io)도 똑같이 맞춤 — 올리기는 두 폴더 각각
+import subprocess, sys
+subprocess.run([sys.executable, "-X", "utf8", os.path.join(d, "와이프홈페이지_맞추기.py")])

@@ -78,6 +78,8 @@ def rss_posts():
 RSS = rss_posts()
 import sns  # (12/24) 영상 채널·유튜브 부동산 영상
 VIDS = sns.videos()
+import listings  # (12/25) 영종도 아파트 매물 숫자 표(listings.html)
+LIST = listings.build()
 
 CSS = """:root{--navy:#0b1a30;--gold:#c2a15f;--gold2:#e3cd9a;--ivory:#f7f4ee;--ink:#1a2233;--sub:#6a7384;--line:#e4dfd3}
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;background:var(--ivory);color:var(--ink);line-height:1.8;word-break:keep-all}
@@ -95,7 +97,10 @@ ul{padding-left:20px}details{background:#fff;border:1px solid var(--line);border
 .rel a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}.rel span{color:var(--sub);font-size:13px;margin-left:6px}
 .vids{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.vid{display:block;text-decoration:none;background:#fff;border:1px solid var(--line)}.vth{display:block;aspect-ratio:9/16;overflow:hidden;background:#000}.vth img{width:100%;height:100%;object-fit:cover;display:block}.vid b{display:block;font-weight:500;font-size:13px;line-height:1.5;padding:8px 8px 2px}.vid .vd{display:block;font-size:11px;color:var(--sub);padding:0 8px 8px}
 .sns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.sns a{color:#e3cd9a;text-decoration:none;padding:2px 8px}
-.note{font-size:13px;color:var(--sub)}footer{margin-top:40px;background:var(--navy);color:#cfd6e4;font-size:13px;padding:24px 0;text-align:center;line-height:1.9}"""
+.note{font-size:13px;color:var(--sub)}footer{margin-top:40px;background:var(--navy);color:#cfd6e4;font-size:13px;padding:24px 0;text-align:center;line-height:1.9}
+""" + listings.CSS
+
+LISTNAV = '<a href="listings.html">영종도 아파트 매물 숫자 표</a>' if LIST else ""
 
 def page(p):
     e = html.escape
@@ -111,7 +116,7 @@ def page(p):
     rows = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k,v in p["rows"])
     pts = "".join(f"<li>{e(x)}</li>" for x in p["points"])
     faqs = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q,a in p["faq"])
-    others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES if o is not p)
+    others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES if o is not p) + LISTNAV
     og = BASE + (p["img"] or "img/og.jpg")
     rel = [x for x in RSS if any(k in x[0] for k in KW.get(p["slug"], ()))][:6]
     relhtml = (f'<h2>{e(p["name"])} 블로그 글</h2><div class="rel">' + "".join(
@@ -143,6 +148,7 @@ def page(p):
 <h2>{e(p['name'])} 기본 정보</h2><table>{rows}</table>
 <p class="note">입주자모집공고·건물 자료·현장 확인 기준이에요. 계약 전에는 최신 서류로 다시 확인해 드려요.</p>
 <h2>상담 때 같이 봐 드리는 것</h2><ul>{pts}</ul>
+{listings.box(LIST, p["slug"])}
 {relhtml}
 {vidhtml}
 <h2>자주 묻는 질문</h2>{faqs}
@@ -153,10 +159,45 @@ def page(p):
 <footer>{sns.sns_links()}{OFFICE} · 대표 박훈(공인중개사)<br>{ADDR}<br>전화 {TEL} · 팩스 0504-228-1149 · parkcp77@naver.com<br>중개업소등록번호 제28110-2026-00009호</footer>
 </body></html>"""
 
+def list_page(L):   # 매물 숫자 표 쪽: 단지 쪽의 머리·꼬리를 그대로 쓰고 가운데만 바꿈
+    e = html.escape; url = BASE + "listings.html"; T = L["total"]; day = L["date"].replace("-", ".")
+    title = f"영종도 아파트 매물 숫자 표({day}) 단지별 매매·전세·월세 | {OFFICE}"
+    desc = f"{listings.kday(L)} 기준 영종도 아파트 매물 매매 {T['매매']:,}집·전세 {T['전세']:,}집·월세 {T['월세']:,}집. 단지별 매물 수와 매매 호가를 표로 정리했어요. {OFFICE} {TEL}"
+    q = [{"@type":"Question","name":a,"acceptedAnswer":{"@type":"Answer","text":b}} for a,b in listings.faq(L)]
+    lds = [{"@context":"https://schema.org","@type":"FAQPage","mainEntity":q},
+           {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+            {"@type":"ListItem","position":1,"name":OFFICE,"item":BASE},{"@type":"ListItem","position":2,"name":"영종도 아파트 매물 숫자 표","item":url}]}]
+    t = page(PAGES[0])
+    head = f"""<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}img/og.jpg">"""
+    import re
+    def swap(pat, new, t):
+        t, n = re.subn(pat, lambda m: new, t, count=1, flags=re.S); assert n == 1, pat
+        return t
+    t = swap(r'<title>.*?<meta property="og:image" content="[^"]*">', head, t)
+    t = swap(r'<script type="application/ld\+json">.*?</script>\n<script type="application/ld\+json">.*?</script>', "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds), t)
+    others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES)
+    return swap(r'<main class="wrap">.*?</main>', f'<main class="wrap">\n{listings.body(L, TEL)}\n<h2>단지 안내 보기</h2><div class="others">{others}</div>\n</main>', t)
+
 for p in PAGES:
     (ROOT / f"{p['slug']}.html").write_text(page(p), encoding="utf-8")
+if LIST:
+    (ROOT / "listings.html").write_text(list_page(LIST), encoding="utf-8")
+    # 첫 화면 '단지별 자세히 보기' 아래 한 줄(숫자는 여기서 자동으로 바뀜)
+    import re
+    T = LIST["total"]; ix = ROOT / "index.html"; h = ix.read_text(encoding="utf-8")
+    line = (f'<p id="liststat" style="margin-top:10px;text-align:center;font-size:15px"><a href="listings.html">영종도 아파트 매물 숫자 표</a> '
+            f'({LIST["date"].replace("-", ".")} 기준 매매 {T["매매"]:,}집 · 전세 {T["전세"]:,}집 · 월세 {T["월세"]:,}집)</p>')
+    h, n = re.subn(r'<p id="liststat".*?</p>', lambda m: line, h, count=1, flags=re.S)
+    if not n: h, n = re.subn(r'(단지별 자세히 보기:.*?</p>)', lambda m: m[1] + "\n" + line, h, count=1, flags=re.S)
+    assert n == 1, "첫 화면에 넣을 자리를 못 찾음"
+    with open(ix, "w", encoding="utf-8", newline="\n") as fo: fo.write(h)
 
-urls = [("", "1.0")] + [(f"{p['slug']}.html", "0.9" if p["slug"] in ("jinarehi","daerasu") else "0.7") for p in PAGES]
+urls = [("", "1.0")] + [(f"{p['slug']}.html", "0.9" if p["slug"] in ("jinarehi","daerasu") else "0.7") for p in PAGES] + ([("listings.html", "0.8")] if LIST else [])
 (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>" for u,pr in urls)
     + "</urlset>\n", encoding="utf-8")
@@ -168,5 +209,8 @@ llms = [f"# {OFFICE} (풍경채도담공인중개사사무소)", "",
  "- 상담 시간: 오전 10시~오후 6시, 일요일 휴무(전화로 먼저 연락 주세요)",
  "- 블로그: https://blog.naver.com/parkcp77"] + [f"- {n}: {u}" for n,u in sns.SNS] + ["", "## 단지별 안내"]
 llms += [f"- [{p['name']}]({BASE}{p['slug']}.html): {p['desc'].split(' 풍경채도담')[0]}" for p in PAGES]
+if LIST:
+    T = LIST["total"]
+    llms += ["", "## 매물 숫자", f"- [영종도 아파트 매물 숫자 표]({BASE}listings.html): {listings.kday(LIST)} 기준 매매 {T['매매']:,}집, 전세 {T['전세']:,}집, 월세 {T['월세']:,}집. 단지별 매물 수와 매매 호가(네이버부동산 광고, 같은 집은 하나로 묶음)"]
 (ROOT/"llms.txt").write_text("\n".join(llms)+"\n", encoding="utf-8")
 print("만든 페이지", len(PAGES), "개 + sitemap.xml + llms.txt")
