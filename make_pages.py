@@ -100,7 +100,9 @@ ul{padding-left:20px}details{background:#fff;border:1px solid var(--line);border
 .note{font-size:13px;color:var(--sub)}footer{margin-top:40px;background:var(--navy);color:#cfd6e4;font-size:13px;padding:24px 0;text-align:center;line-height:1.9}
 """ + listings.CSS
 
-LISTNAV = '<a href="listings.html">영종도 아파트 매물 숫자 표</a>' if LIST else ""
+import blogs  # (12/26) 블로그 글 모음(posts.html)
+BLOGS = blogs.load(RSS)
+LISTNAV = ('<a href="listings.html">영종도 아파트 매물 숫자 표</a>' if LIST else "") + '<a href="posts.html">블로그 글 모음</a>'
 
 def page(p):
     e = html.escape
@@ -183,8 +185,30 @@ def list_page(L):   # 매물 숫자 표 쪽: 단지 쪽의 머리·꼬리를 그
     others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES)
     return swap(r'<main class="wrap">.*?</main>', f'<main class="wrap">\n{listings.body(L, TEL)}\n<h2>단지 안내 보기</h2><div class="others">{others}</div>\n</main>', t)
 
+def posts_page():   # 블로그 글 모음 쪽: 단지 쪽의 머리·꼬리를 그대로 씀
+    import re
+    e = html.escape; url = BASE + "posts.html"; b, n = blogs.body(BLOGS, TEL)
+    title = f"영종도 부동산 블로그 글 모음: 진아레히·대라수·시세 | {OFFICE}"
+    desc = f"영종 진아레히, 운서역 대라수 어썸에듀, 영종도 아파트 시세·토지·상가·세금 글 {n}편을 주제별로 모았어요. {OFFICE} {TEL}"
+    head = f"""<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}img/og.jpg">"""
+    crumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":OFFICE,"item":BASE},{"@type":"ListItem","position":2,"name":"블로그 글 모음","item":url}]}
+    others = "".join(f'<a href="{o["slug"]}.html">{e(o["name"])}</a>' for o in PAGES)
+    t = page(PAGES[0])
+    for pat, new in [(r'<title>.*?<meta property="og:image" content="[^"]*">', head),
+                     (r'<script type="application/ld\+json">.*?</script>\n<script type="application/ld\+json">.*?</script>', f'<script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>'),
+                     (r'<main class="wrap">.*?</main>', f'<main class="wrap">\n{b}\n<h2>단지 안내 보기</h2><div class="others">{others}</div>\n</main>')]:
+        t, k = re.subn(pat, lambda m: new, t, count=1, flags=re.S); assert k == 1, pat
+    return t
 for p in PAGES:
     (ROOT / f"{p['slug']}.html").write_text(page(p), encoding="utf-8")
+if BLOGS:
+    (ROOT / "posts.html").write_text(posts_page(), encoding="utf-8")
 if LIST:
     (ROOT / "listings.html").write_text(list_page(LIST), encoding="utf-8")
     # 첫 화면 '단지별 자세히 보기' 아래 한 줄(숫자는 여기서 자동으로 바뀜)
@@ -197,7 +221,7 @@ if LIST:
     assert n == 1, "첫 화면에 넣을 자리를 못 찾음"
     with open(ix, "w", encoding="utf-8", newline="\n") as fo: fo.write(h)
 
-urls = [("", "1.0")] + [(f"{p['slug']}.html", "0.9" if p["slug"] in ("jinarehi","daerasu") else "0.7") for p in PAGES] + ([("listings.html", "0.8")] if LIST else [])
+urls = [("", "1.0")] + [(f"{p['slug']}.html", "0.9" if p["slug"] in ("jinarehi","daerasu") else "0.7") for p in PAGES] + ([("listings.html", "0.8")] if LIST else []) + ([("posts.html", "0.8")] if BLOGS else [])
 (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>" for u,pr in urls)
     + "</urlset>\n", encoding="utf-8")
@@ -212,5 +236,6 @@ llms += [f"- [{p['name']}]({BASE}{p['slug']}.html): {p['desc'].split(' 풍경채
 if LIST:
     T = LIST["total"]
     llms += ["", "## 매물 숫자", f"- [영종도 아파트 매물 숫자 표]({BASE}listings.html): {listings.kday(LIST)} 기준 매매 {T['매매']:,}집, 전세 {T['전세']:,}집, 월세 {T['월세']:,}집. 단지별 매물 수와 매매 호가(네이버부동산 광고, 같은 집은 하나로 묶음)"]
+if BLOGS: llms += ["", "## 블로그 글", f"- [블로그 글 모음]({BASE}posts.html): 영종도 단지·시세·토지·상가·세금 글을 주제별로 모은 목록"]
 (ROOT/"llms.txt").write_text("\n".join(llms)+"\n", encoding="utf-8")
 print("만든 페이지", len(PAGES), "개 + sitemap.xml + llms.txt")

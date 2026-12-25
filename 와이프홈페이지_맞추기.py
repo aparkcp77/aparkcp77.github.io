@@ -10,7 +10,7 @@ ME = os.path.dirname(os.path.abspath(__file__))
 WIFE = os.path.join(os.path.dirname(ME), "홈페이지_변지영소장")
 
 # 복사할 것(오빠 전용: guide/·privacy.html·프로그램·명함·프로필 사진은 뺌)
-FILES = ["index.html", "jinarehi.html", "daerasu.html", "moaelga.html", "hanbit.html", "detre.html", "listings.html",
+FILES = ["index.html", "jinarehi.html", "daerasu.html", "moaelga.html", "hanbit.html", "detre.html", "listings.html", "posts.html",
          "llms.txt", "sitemap.xml", "robots.txt", "posts.json", "videos.json",
          ".nojekyll", "favicon.ico", "apple-touch-icon.png", "googleff8386e30892cbe9.html"]
 SKIP_IMG = {"park.jpg", "park.webp", "card.jpg", "card.webp"}
