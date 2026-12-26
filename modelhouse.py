@@ -47,6 +47,7 @@ def body(tel):
 <p class="note">분양사의 공식 모델하우스가 아니에요. 풍경채도담부동산이 공식 평면도를 보고 직접 만든 이해용 그림이라 크기·모양이 실제와 다를 수 있어요.</p>
 <div id="mh"><p class="wait">입체 집을 불러오는 중이에요.<br>오래 기다려도 안 보이면 크롬이나 사파리로 열어 주세요.</p></div>
 <noscript><p>입체 집을 보려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
+<a class="cta" href="tel:{tel}">보다가 궁금하면 전화 {tel}</a>
 <h2>보는 방법</h2><ul><li><b>위에서 보기</b>: 그림을 끌면 집이 돌아가요. 방 이름을 누르면 그 방으로 들어가요.</li><li><b>안에서 보기</b>: 끌면 둘러보고, 바닥을 누르면 그쪽으로 걸어가요.</li><li><b>좌우 바꿔 보기</b>: 같은 타입도 호수에 따라 좌우가 반대일 수 있어요.</li><li><b>예시 가구 빼기</b>: 빈집으로 볼 수 있어요.</li></ul>
 <h2>공식 VR로 실제 견본 보기</h2><div class="vr"><a href="{VR.format(1)}" target="_blank" rel="noopener">84A 공식 VR 열기<small>새 창으로 열려요</small></a><a href="{VR.format(2)}" target="_blank" rel="noopener">84C 공식 VR 열기<small>새 창으로 열려요</small></a></div>
 <p class="note">출처: 영종 진아레히 공식 홈페이지(yj-jinarehii.co.kr). 공식 VR에는 84B가 없어요(2026년 12월 26일 확인).</p>
@@ -55,7 +56,7 @@ def body(tel):
 <h2>우리 집은 어떤 타입일까요?</h2><p>호수의 맨 끝자리를 보세요. 예를 들어 552동 1204호는 4호 줄이라 84B예요.</p>
 <table class="mid"><thead><tr><th>동</th>{"".join(f"<th>{i}호</th>" for i in range(1, 6))}</tr></thead><tbody>{dong}</tbody></table>
 <p class="note">면적·세대수·동호수 자료: 입주자모집공고(2024.4.12.), 공식 홈페이지 배치도</p>
-<h2>꼭 확인하세요</h2><ul><li>입체 집은 <b>발코니를 확장한 모습</b>이에요. 확장 여부는 집마다 달라요.</li><li>중문·장식장·냉장고장·붙박이장·선반 등은 <b>돈을 더 내는 옵션</b>일 수 있어요. 계약서로 확인하세요.</li><li>가구·마감 색·조명·햇빛 방향은 예시예요.</li><li>가구를 살 때는 입주 때 집에서 직접 재 보세요.</li></ul>
+<h2>꼭 확인하세요</h2><ul><li>입체 집은 <b>발코니를 확장한 모습</b>이에요. 확장 여부는 집마다 달라요.</li><li><b>벽이 없는 집도 있을 수 있어요.</b> 공식 평면도에 알파룸 벽과 일부 침실 사이 벽은 선택에 따라 바뀌는 벽(가변형 벽체)으로 표시돼 있어요. 입체 집은 벽이 모두 있는 모습이에요.</li><li>중문·장식장·냉장고장·붙박이장·선반 등은 <b>돈을 더 내는 옵션</b>일 수 있어요. 계약서로 확인하세요.</li><li>가구·마감 색·조명·햇빛 방향은 예시예요.</li><li>가구를 살 때는 입주 때 집에서 직접 재 보세요.</li></ul>
 <h2>자주 묻는 질문</h2>{"".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in FAQ)}
 <a class="cta" href="tel:{tel}">영종 진아레히 상담 전화 {tel}</a>
 <script type="module" src="mh/app.js"></script>"""
