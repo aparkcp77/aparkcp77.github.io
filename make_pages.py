@@ -8,7 +8,7 @@ OFFICE = "풍경채도담부동산"
 ADDR = "인천광역시 영종구 쪽빛하늘로 72 한빛타워 1층 105호"
 
 PAGES = [
- dict(slug="jinarehi", name="영종 진아레히", kind="신축 아파트(2027년 5월 입주 예정) · 분양권", img="img/p-jinarehi.jpg",
+ dict(slug="jinarehi", name="영종 진아레히", title="분양가·평면·입주 안내", kind="신축 아파트(2027년 5월 입주 예정) · 분양권", img="img/p-jinarehi.jpg",
   alt="영종 진아레히 단지 조감도",
   desc="영종 진아레히(영종하늘도시 A23BL) 547세대 입주 예정 단지 안내. 전매제한 3년, 층별 분양가, 84A·84B·84C 타입, 동별 층수, 주차, 학교, 2027년 5월 입주 예정. 풍경채도담부동산 010-9759-1149",
   intro="영종하늘도시 운남동에 짓는 7개 동 547세대 아파트예요. 전부 전용 84㎡라 타입별 구조 차이와 동·호수를 중심으로 안내해 드려요.",
@@ -114,7 +114,7 @@ LISTNAV = MHNAV + ('<a href="listings.html">영종도 아파트 매물 숫자 �
 def page(p):
     e = html.escape
     url = f"{BASE}{p['slug']}.html"
-    title = f"{p['name']} 매매·전세·분양 상담 | 영종도 {OFFICE}"
+    title = f"{p['name']} {p.get('title', '매매·전세·분양 상담')} | 영종도 {OFFICE}"
     faq_ld = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
         {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in p["faq"]]}
     crumb_ld = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
