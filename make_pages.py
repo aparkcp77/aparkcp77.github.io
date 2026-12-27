@@ -19,9 +19,9 @@ PAGES = [
   faq=[("영종 진아레히는 몇 세대인가요?","7개 동 547세대예요(입주자모집공고 기준)."),
        ("영종 진아레히 입주는 언제인가요?","2027년 5월 입주 예정이에요."),
        ("영종 진아레히 타입은 어떻게 되나요?","전부 전용 84㎡이고 84A·84B·84C 세 가지예요.")]),
- dict(slug="daerasu", name="운서역 대라수 어썸에듀", kind="신축 아파트", img="img/p-daerasu.jpg",
+ dict(slug="daerasu", name="운서역 대라수 어썸에듀", title="동 배치·평면·매매·전세 안내", kind="신축 아파트", img="img/p-daerasu.jpg",
   alt="운서역 대라수 어썸에듀 조감도",
-  desc="영종도 운서역 대라수 어썸에듀 매매·전세·월세 상담. 84A·84B·84C 타입, 바로 입주 가능, 인천윤슬초 배정 예정. 풍경채도담부동산 010-9759-1149",
+  desc="영종도 운서역 대라수 어썸에듀 매매·전세·월세 상담. 121~125동 배치, 84A·84B·84C 평면, 바로 입주 가능, 인천윤슬초 배정 예정. 풍경채도담부동산 010-9759-1149",
   intro="영종도 운서역 가까이 들어선 신축 아파트예요. 지금 바로 입주할 수 있는 매물을 중심으로 매매·전세·월세를 상담해 드려요.",
   rows=[("위치","인천 영종구 · 운서역 생활권"),("타입","전용 84㎡ 84A(106세대) · 84B(151세대) · 84C(54세대)"),
         ("방 구성","84A·84B 방 3개 + 알파룸, 84C 방 3개 · 욕실 2개"),("입주","2026년 3월 입주 시작 · 바로 입주 가능"),
@@ -104,6 +104,8 @@ ul{padding-left:20px}details{background:#fff;border:1px solid var(--line);border
 import jinarehi_info  # (12/26) 진아레히 분양가·납부·동별·시설·학교 내용
 CSS += jinarehi_info.CSS
 PAGES[0]["faq"] += jinarehi_info.FAQ
+import daerasu_info  # (12/27) 대라수 동 배치·타입·평면
+PAGES[1]["faq"] += daerasu_info.FAQ
 import modelhouse  # (12/26) 진아레히 사이버 모델하우스(jinarehi-modelhouse.html)
 
 import blogs  # (12/26) 블로그 글 모음(posts.html)
@@ -157,7 +159,7 @@ def page(p):
 {modelhouse.link_box() if p["slug"] == "jinarehi" else ""}
 <h2>{e(p['name'])} 기본 정보</h2><table>{rows}</table>
 <p class="note">입주자모집공고·건물 자료·현장 확인 기준이에요. 계약 전에는 최신 서류로 다시 확인해 드려요.</p>
-{jinarehi_info.body() if p["slug"] == "jinarehi" else ""}<h2>상담 때 같이 봐 드리는 것</h2><ul>{pts}</ul>
+{jinarehi_info.body() if p["slug"] == "jinarehi" else ""}{daerasu_info.body() if p["slug"] == "daerasu" else ""}<h2>상담 때 같이 봐 드리는 것</h2><ul>{pts}</ul>
 {listings.box(LIST, p["slug"])}
 {relhtml}
 {vidhtml}

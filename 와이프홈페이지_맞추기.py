@@ -46,6 +46,7 @@ TEL2 = "010-6804-0483"
 
 
 def wife_text(t):
+    t = re.sub(r'<!--mine-->.*?<!--/mine-->', '', t, flags=re.S)   # 오빠 쪽에만 넣는 자세한 설명
     for a, b in REPL:
         t = t.replace(a, b)
     t = t.replace(NAVER_ME, NAVER_WIFE)
