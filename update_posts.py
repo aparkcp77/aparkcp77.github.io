@@ -8,7 +8,7 @@ for it in ET.fromstring(raw).iter("item"):
     c=(it.findtext("category") or "").strip(); cats[c]=cats.get(c,0)+1
     if not any(s in c for s in KEEP): continue
     p=email.utils.parsedate_to_datetime(it.findtext("pubDate"))
-    items.append({"title":it.findtext("title").strip(),"link":it.findtext("link").split("?")[0],"cat":c,"date":p.strftime("%Y.%m.%d")})
+    items.append({"title":it.findtext("title").strip(),"link":it.findtext("link").split("?")[0].replace("//blog.naver.com/","//m.blog.naver.com/"),"cat":c,"date":p.strftime("%Y.%m.%d")})
 json.dump({"updated":datetime.date.today().isoformat(),"posts":items[:6]},open(os.path.join(d,"posts.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
 print("분류:",cats); print("글",len(items[:6]),"개")
 

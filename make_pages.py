@@ -72,7 +72,7 @@ def rss_posts():
     except Exception as ex: print("RSS 못 읽음:", ex); return []
     out = []
     for it in ET.fromstring(raw).iter("item"):
-        out.append((it.findtext("title").strip(), it.findtext("link").split("?")[0],
+        out.append((it.findtext("title").strip(), it.findtext("link").split("?")[0].replace("//blog.naver.com/","//m.blog.naver.com/"),
                     email.utils.parsedate_to_datetime(it.findtext("pubDate")).strftime("%Y.%m.%d")))
     return out
 RSS = rss_posts()
