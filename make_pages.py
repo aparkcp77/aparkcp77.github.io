@@ -134,7 +134,7 @@ def page(p):
         f'<a href="{e(l)}" target="_blank" rel="noopener">{e(t)}<span>{d}</span></a>' for t,l,d in rel) + '</div>') if rel else ""
     vv = [v for v in VIDS if any(k in v["title"] for k in KW.get(p["slug"], ()))][:6]
     vidhtml = (f'<h2>{e(p["name"])} 영상</h2><div class="vids">{sns.video_cards(vv)}</div>') if vv else ""
-    agent_ld = {"@context":"https://schema.org","@type":"RealEstateAgent","name":OFFICE,"telephone":"+82-10-9759-1149",
+    agent_ld = {"@context":"https://schema.org","@type":"RealEstateAgent","name":OFFICE,"legalName":"풍경채도담공인중개사사무소","telephone":"+82-10-9759-1149",
         "url":BASE,"address":{"@type":"PostalAddress","streetAddress":"쪽빛하늘로 72 한빛타워 1층 105호","addressLocality":"영종구","addressRegion":"인천광역시","addressCountry":"KR"},
         "sameAs":sns.SAME_AS}
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
@@ -168,7 +168,7 @@ def page(p):
 <h2>다른 단지도 보기</h2><div class="others">{others}</div>
 <p>매물 소식은 <a href="https://blog.naver.com/parkcp77">네이버 블로그(blog.naver.com/parkcp77)</a>와 <a href="{sns.SNS[0][1]}">유튜브</a>·<a href="{sns.SNS[1][1]}">인스타그램</a> 영상으로 꾸준히 올리고 있어요.</p>
 </main>
-<footer>{sns.sns_links()}{OFFICE} · 대표 박훈(공인중개사)<br>{ADDR}<br>전화 {TEL} · 팩스 0504-228-1149 · parkcp77@naver.com<br>중개업소등록번호 제28110-2026-00009호</footer>
+<footer>{sns.sns_links()}{OFFICE} (풍경채도담공인중개사사무소) · 대표 박훈(공인중개사)<br>{ADDR}<br>전화 {TEL} · 팩스 0504-228-1149 · parkcp77@naver.com<br>중개업소등록번호 제28110-2026-00009호</footer>
 </body></html>"""
 
 def list_page(L):   # 매물 숫자 표 쪽: 단지 쪽의 머리·꼬리를 그대로 쓰고 가운데만 바꿈
