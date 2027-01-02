@@ -274,4 +274,6 @@ if LIST:
     llms += ["", "## 매물 숫자", f"- [영종도 아파트 매물 숫자 표]({BASE}listings.html): {listings.kday(LIST)} 기준 매매 {T['매매']:,}집, 전세 {T['전세']:,}집, 월세 {T['월세']:,}집. 단지별 매물 수와 매매 호가(네이버부동산 광고, 같은 집은 하나로 묶음)"]
 if BLOGS: llms += ["", "## 블로그 글", f"- [블로그 글 모음]({BASE}posts.html): 영종도 단지·시세·토지·상가·세금 글을 주제별로 모은 목록"]
 (ROOT/"llms.txt").write_text("\n".join(llms)+"\n", encoding="utf-8")
+# 구글이 sitemap.xml을 못 읽어서 같은 주소의 글자 목록도 같이 만든다(1/2)
+(ROOT/"sitemap.txt").write_text("\n".join(__import__("re").findall(r"<loc>([^<]+)</loc>",(ROOT/"sitemap.xml").read_text(encoding="utf-8")))+"\n",encoding="utf-8",newline="\n")
 print("만든 페이지", len(PAGES), "개 + sitemap.xml + llms.txt")
